@@ -7,7 +7,7 @@ from typing import Optional
 # === Konfiguracja ===
 load_dotenv()
 token = os.getenv("DISCORD_TOKEN")
-GUILD_ID = 1433454686270128130  # <-- Twój Guild ID
+discord_id = os.getenv("GUILD_ID")
 SCORES_FILE = "scores.txt"
 
 # === Pomocnicze funkcje ===
@@ -64,11 +64,11 @@ class MyBot(discord.Client):
         self.tree = app_commands.CommandTree(self)
 
     async def on_ready(self):
-        guild = discord.Object(id=GUILD_ID)
+        guild = discord.Object(id=discord_id)
         self.tree.copy_global_to(guild=guild)
         await self.tree.sync(guild=guild)
         print(f"✅ Zalogowano jako {self.user} (ID: {self.user.id})")
-        print(f"💬 Komendy zsynchronizowane z serwerem {GUILD_ID}")
+        print(f"💬 Komendy zsynchronizowane z serwerem {discord_id}")
 
 
 bot = MyBot()
