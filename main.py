@@ -135,5 +135,32 @@ async def score(
     await interaction.response.send_message(message)
 
 
-# === Uruchomienie ===
-bot.run(token)
+# --- dodatkowe importy ---
+from aiohttp import web
+import asyncio
+
+# --- funkcja uruchamiająca prosty endpoint ---
+async def start_webserver():
+    async def handle(request):
+        return web.Response(text="OK")
+    app = web.Application()
+    app.router.add_get("/", handle)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", int(os.environ.get("PORT", 10000)))
+    await site.start()
+    print("🌐 Webserver started on port", os.environ.get("PORT", 10000))
+
+# --- uruchomienie bota i webservera równolegle ---
+async def main_async():
+    # start webserver as task
+    await start_webserver()
+    # następnie zaloguj bota (użyj .start, nie .run)
+    await bot.start(token)
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(main_async())
+    except KeyboardInterrupt:
+        print("Stopping...")
+
